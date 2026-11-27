@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ADIL GORAN</title>
+    <!-- Favicon Tab menggunakan vco.png -->
+    <link rel="icon" type="image/png" href="vco.png">
+    <link rel="apple-touch-icon" href="vco.png">
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#050a14',
+                            900: '#0a192f',
+                            800: '#112240',
+                            700: '#1d3557',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Background utama putih polos */
+        body {
+            background-color: #FFFFFF;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Skema Tombol Utama: Gradasi Hitam ke Biru Navy */
+        .btn-navy-gradient {
+            background: linear-gradient(135deg, #090d16 0%, #0f172a 45%, #1e3a8a 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.38);
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-navy-gradient:hover {
+            box-shadow: 0 6px 20px -2px rgba(10, 25, 47, 0.45);
+        }
+
+        /* Animasi Klik Tactile & Ripple */
+        .click-animate {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .click-animate:active, .btn-navy-gradient:active {
+            transform: scale(0.94);
+        }
+
+        .ripple-span {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple-anim 0.55s linear;
+            background-color: rgba(255, 255, 255, 0.28);
+            pointer-events: none;
+        }
+
+        @keyframes ripple-anim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Story Ring Gradient Hitam - Biru Navy */
+        .story-ring {
+            background: linear-gradient(135deg, #000000 0%, #0a192f 50%, #1d3557 100%);
+            padding: 2.5px;
+        }
+        .story-ring-viewed {
+            background: #cbd5e1;
+            padding: 2px;
+        }
+
+        /* Animasi Heart Double Tap */
+        @keyframes heartBurst {
+            0% { transform: scale(0); opacity: 0; }
+            30% { transform: scale(1.3); opacity: 1; }
+            60% { transform: scale(0.95); opacity: 1; }
+            100% { transform: scale(1.1); opacity: 0; }
+        }
+        .animate-heart-burst {
+            animation: heartBurst 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Hide Scrollbar for horizontal scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Smooth Fade In */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col items-center">
+
+    <!-- Container Utama Mobile-First (Max-width nyaman di desktop, full di mobile) -->
+    <div id="app-shell" class="w-full max-w-lg min-h-screen bg-white border-x border-slate-100 flex flex-col relative pb-24">
+
+        <!-- TOP HEADER ("Habbits") -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shadow-xs click-animate" onclick="switchTab('profile')">
+                    <img id="header-logo-img" src="vco.png" alt="ADIL GORAN" class="w-full h-full object-cover" onerror="handleLogoError(this)">
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-xl tracking-tight text-slate-950 leading-none">Habbits</h1>
+                    <p class="text-[11px] font-medium text-slate-400 tracking-wider uppercase mt-0.5">ADIL GORAN</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Status Cloud Indicator + Manual Sync Button -->
+                <button onclick="syncFromCloud(true)" id="cloud-status-badge" class="click-animate flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-[11px] font-medium text-slate-600" title="Klik untuk Sinkronisasi Cloud Sekarang">
+                    <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="cloud-text">Menyinkronkan...</span>
+                    <i data-lucide="refresh-cw" id="cloud-sync-icon" class="w-3 h-3 text-slate-400 ml-0.5"></i>
+                </button>
+                <!-- Quick Add Story / Post Button -->
+                <button onclick="openUploadModal('story')" class="click-animate w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-800" title="Tambah Story Cepat">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== TAB 1: BERANDA (FEED & STORIES) ==================== -->
+        <main id="view-home" class="flex-1 flex flex-col fade-in">
+            
+            <!-- Stories Bar -->
+            <section class="px-4 py-3.5 border-b border-slate-100">
+                <div class="flex items-center gap-3.5 overflow-x-auto no-scrollbar" id="stories-container">
+                    <!-- Tambah Story Button -->
+                    <div class="flex flex-col items-center gap-1.5 shrink-0 click-animate" onclick="openUploadModal('story')">
+                        <div class="relative w-16 h-16 rounded-full p-0.5 border border-dashed border-slate-300 flex items-center justify-center bg-slate-50">
+                            <img id="story-add-avatar" src="vco.png" alt="Story" class="w-full h-full rounded-full object-cover opacity-85" onerror="handleLogoError(this)">
+                            <div class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full btn-navy-gradient border-2 border-white flex items-center justify-center">
+                                <i data-lucide="plus" class="w-3.5 h-3.5 text-white"></i>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-600">Story Baru</span>
+                    </div>
+                    <!-- Dynamic Stories injected here -->
+                </div>
+            </section>
+
+            <!-- Category Filter Pills -->
+            <section class="px-4 py-2.5 bg-white sticky top-[61px] z-20 border-b border-slate-100/80">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="feed-filters">
+                    <button data-filter="Semua" onclick="setFeedFilter('Semua')" class="filter-pill click-animate px-3.5 py-1.5 rounded-full text-xs font-semibold btn-navy-gradient shrink-0">Semua</button>
+                    <button data-filter="Keseharian" onclick="setFeedFilter('Keseharian')" class="filter-pill click-animate px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">Keseharian</button>
+                    <button data-filter="Progress" onclick="setFeedFilter('Progress')" class="filter-pill click-animate px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">Progress</button>
+                    <button data-filter="Struggle" onclick="setFeedFilter('Struggle')" class="filter-pill click-animate px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">Struggle</button>
+                    <button data-filter="Pencapaian" onclick="setFeedFilter('Pencapaian')" class="filter-pill click-animate px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">Pencapaian</button>
+                </div>
+            </section>
+
+            <!-- Vertical Feed Container -->
+            <section id="feed-container" class="flex flex-col divide-y divide-slate-100">
+                <!-- Posts injected dynamically -->
+            </section>
+        </main>
+
+        <!-- ==================== TAB 2: TRACKING, TRACING & EVALUASI ==================== -->
+        <main id="view-tracking" class="hidden flex-1 flex-col p-4 gap-5 fade-in">
+            <!-- Header Ringkasan -->
+            <div class="rounded-2xl p-4 bg-slate-50 border border-slate-200/80">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-navy-900">Self-Tracing & Analytics</span>
+                        <h2 class="font-display font-bold text-lg text-slate-900">Evaluasi Perjalanan Diri</h2>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl btn-navy-gradient text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span id="streak-badge-count">0 Hari</span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">Pantau konsistensi kebiasaan harian, keseimbangan antara struggle & pencapaian, serta catatan refleksi pribadimu.</p>
+            </div>
+
+            <!-- Visual Analytics: Distribusi Momen (Struggle vs Progress vs Pencapaian) -->
+            <div class="rounded-2xl p-4 bg-white border border-slate-200/80 shadow-2xs">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-display font-bold text-sm text-slate-900 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-navy-900"></i>
+                        Distribusi Momen & Energi
+                    </h3>
+                    <span id="avg-mood-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Rata-rata Energi: -</span>
+                </div>
+                <div id="analytics-bars" class="space-y-3">
+                    <!-- Dynamic Progress Bars -->
+                </div>
+            </div>
+
+            <!-- Habit Checklist Harian -->
+            <div class="rounded-2xl p-4 bg-white border border-slate-200/80 shadow-2xs">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="font-display font-bold text-sm text-slate-900 flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-navy-900"></i>
+                            Habit Harian (<span id="today-date-label">Hari Ini</span>)
+                        </h3>
+                    </div>
+                    <span id="habit-completion-text" class="text-xs font-bold text-navy-900">0/0 Selesai</span>
+                </div>
+
+                <!-- Form Tambah Habit Baru -->
+                <form onsubmit="addNewHabit(event)" class="flex gap-2 mb-3">
+                    <input type="text" id="new-habit-input" placeholder="Tambah target habit baru..." class="flex-1 text-xs px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-navy-900 transition">
+                    <button type="submit" class="click-animate btn-navy-gradient px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- Daftar Checklist Habit -->
+                <div id="habits-list" class="space-y-2">
+                    <!-- Habits injected here -->
+                </div>
+            </div>
+
+            <!-- Jurnal Evaluasi & Refleksi Diri -->
+            <div class="rounded-2xl p-4 bg-white border border-slate-200/80 shadow-2xs">
+                <h3 class="font-display font-bold text-sm text-slate-900 flex items-center gap-2 mb-3">
+                    <i data-lucide="notebook-pen" class="w-4 h-4 text-navy-900"></i>
+                    Jurnal Evaluasi & Refleksi Diri
+                </h3>
+                <form onsubmit="saveEvaluation(event)" class="space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[11px] font-semibold text-slate-600">Skor Mood & Kondisi Diri (1 - 10)</label>
+                            <span id="eval-mood-val" class="text-xs font-extrabold text-navy-900">8 / 10</span>
+                        </div>
+                        <input type="range" id="eval-mood-score" min="1" max="10" value="8" oninput="document.getElementById('eval-mood-val').textContent = this.value + ' / 10'" class="w-full accent-navy-900 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">1. Kemenangan / Progress Baik Hari Ini (Wins):</label>
+                        <textarea id="eval-good" rows="2" required placeholder="Contoh: Berhasil fokus kerja 3 jam tanpa distraksi..." class="w-full text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-navy-900"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">2. Struggle / Hambatan Terbesar Saat Ini:</label>
+                        <textarea id="eval-struggle" rows="2" required placeholder="Contoh: Masih sering menunda tidur malam..." class="w-full text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-navy-900"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">3. Fokus Perbaikan Berikutnya (Next Focus):</label>
+                        <textarea id="eval-action" rows="2" required placeholder="Contoh: Matikan notifikasi HP pukul 22.00..." class="w-full text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-navy-900"></textarea>
+                    </div>
+                    <button type="submit" id="save-eval-btn" class="click-animate btn-navy-gradient w-full py-3 rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Simpan Evaluasi ke Google Sheets
+                    </button>
+                </form>
+
+                <!-- Riwayat Tracing Evaluasi -->
+                <div class="mt-5 pt-4 border-t border-slate-100">
+                    <h4 class="text-xs font-bold text-slate-700 mb-2.5">Riwayat Tracing Evaluasi</h4>
+                    <div id="evaluations-history" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                        <!-- Evaluation cards injected here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== TAB 3: PROFIL (ADIL GORAN) ==================== -->
+        <main id="view-profile" class="hidden flex-1 flex-col fade-in">
+            <!-- Profile Header -->
+            <section class="p-4 border-b border-slate-100">
+                <div class="flex items-center gap-4">
+                    <div class="relative group">
+                        <div class="w-20 h-20 rounded-full story-ring p-0.5">
+                            <img id="profile-avatar-img" src="vco.png" alt="ADIL GORAN" class="w-full h-full rounded-full object-cover bg-white border-2 border-white" onerror="handleLogoError(this)">
+                        </div>
+                        <button onclick="document.getElementById('logo-upload-input').click()" class="click-animate absolute bottom-0 right-0 w-7 h-7 rounded-full btn-navy-gradient border-2 border-white flex items-center justify-center" title="Ganti Logo / Foto Profil">
+                            <i data-lucide="camera" class="w-3.5 h-3.5 text-white"></i>
+                        </button>
+                        <input type="file" id="logo-upload-input" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(event)">
+                    </div>
+
+                    <div class="flex-1 grid grid-cols-3 text-center">
+                        <div class="p-1">
+                            <div id="stat-total-posts" class="font-display font-extrabold text-lg text-slate-950">0</div>
+                            <div class="text-[11px] text-slate-500 font-medium">Momen</div>
+                        </div>
+                        <div class="p-1">
+                            <div id="stat-streak-days" class="font-display font-extrabold text-lg text-slate-950">0</div>
+                            <div class="text-[11px] text-slate-500 font-medium">Streak</div>
+                        </div>
+                        <div class="p-1">
+                            <div id="stat-avg-energy" class="font-display font-extrabold text-lg text-slate-950">0%</div>
+                            <div class="text-[11px] text-slate-500 font-medium">Energi</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nama & Bio -->
+                <div class="mt-3.5">
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-display font-extrabold text-base text-slate-950">ADIL GORAN</h2>
+                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-navy-900">CLOUD SYNC</span>
+                    </div>
+                    <p id="profile-bio-text" class="text-xs text-slate-600 mt-1 leading-relaxed whitespace-pre-line">Mengabadikan setiap langkah: keseharian, progress kecil, struggle yang membentuk karakter, dan pencapaian bermakna.</p>
+                </div>
+
+                <!-- Action Buttons Profil -->
+                <div class="grid grid-cols-2 gap-2.5 mt-4">
+                    <button onclick="openEditBioModal()" class="click-animate btn-navy-gradient py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                        Edit Bio & Logo
+                    </button>
+                    <button onclick="exportBackupJSON()" class="click-animate py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center gap-1.5">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        Backup Data JSON
+                    </button>
+                </div>
+
+                <!-- Pengaturan & Tes Koneksi Google Apps Script Cloud -->
+                <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="cloud" class="w-3.5 h-3.5 text-navy-900"></i>
+                            Pengaturan Google Apps Script Cloud
+                        </span>
+                        <span id="settings-cloud-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Terhubung</span>
+                    </div>
+                    <input type="url" id="apps-script-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full text-[11px] px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 focus:outline-none focus:border-navy-900">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="saveAppsScriptUrl()" class="click-animate btn-navy-gradient py-2 px-3 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            Simpan & Tes Koneksi
+                        </button>
+                        <button onclick="resetDefaultAppsScriptUrl()" class="click-animate py-2 px-3 rounded-xl text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            Reset Default URL
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grid Header -->
+            <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+                    Arsip Visual Habbits
+                </span>
+                <span id="profile-grid-count" class="text-[11px] text-slate-400">0 foto</span>
+            </div>
+
+            <!-- Instagram 3-Column Photo Grid -->
+            <section id="profile-grid-container" class="grid grid-cols-3 gap-0.5 bg-white">
+                <!-- Grid items injected dynamically -->
+            </section>
+        </main>
+
+        <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+        <nav class="fixed bottom-0 w-full max-w-lg bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 py-2 flex items-center justify-around z-30">
+            <button onclick="switchTab('home')" id="nav-home" class="nav-btn click-animate flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-navy-900">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Beranda</span>
+            </button>
+
+            <button onclick="switchTab('tracking')" id="nav-tracking" class="nav-btn click-animate flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400">
+                <i data-lucide="activity" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Tracing</span>
+            </button>
+
+            <!-- Floating Center Upload Button -->
+            <button onclick="openUploadModal('feed')" class="click-animate btn-navy-gradient w-12 h-12 rounded-2xl flex items-center justify-center -mt-4 border-4 border-white shadow-lg" title="Abadikan Momen">
+                <i data-lucide="plus" class="w-6 h-6 text-white"></i>
+            </button>
+
+            <button onclick="openUploadModal('camera-direct')" class="click-animate flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-slate-700">
+                <i data-lucide="aperture" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Kamera</span>
+            </button>
+
+            <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn click-animate flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400">
+                <div class="w-5 h-5 rounded-full overflow-hidden border border-slate-300">
+                    <img id="nav-avatar-img" src="vco.png" alt="Profil" class="w-full h-full object-cover" onerror="handleLogoError(this)">
+                </div>
+                <span class="text-[10px] font-semibold">Profil</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ==================== MODAL UPLOAD (KAMERA LANGSUNG & GALERI) ==================== -->
+    <div id="upload-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl fade-in">
+            <!-- Modal Header -->
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-slate-950">Abadikan Momen Baru</h3>
+                <button onclick="closeUploadModal()" class="click-animate w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4">
+                <!-- Target Post: Feed vs Story -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                    <button type="button" id="target-feed-btn" onclick="setUploadTarget('feed')" class="click-animate py-2 rounded-lg text-xs font-bold btn-navy-gradient">Post ke Feed</button>
+                    <button type="button" id="target-story-btn" onclick="setUploadTarget('story')" class="click-animate py-2 rounded-lg text-xs font-bold text-slate-600">Post ke Story (24j)</button>
+                </div>
+
+                <!-- Pilihan Sumber Media: Kamera Langsung vs Galeri -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="startLiveCamera()" class="click-animate py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center justify-center gap-2">
+                        <i data-lucide="camera" class="w-4 h-4 text-navy-900"></i>
+                        Kamera Langsung
+                    </button>
+                    <button type="button" onclick="document.getElementById('gallery-file-input').click()" class="click-animate py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center justify-center gap-2">
+                        <i data-lucide="image" class="w-4 h-4 text-navy-900"></i>
+                        Pilih dari Galeri
+                    </button>
+                    <!-- Hidden Gallery & Native Camera Fallback Inputs -->
+                    <input type="file" id="gallery-file-input" accept="image/*" class="hidden" onchange="handleImageFileSelect(event)">
+                    <input type="file" id="native-camera-fallback" accept="image/*" capture="environment" class="hidden" onchange="handleImageFileSelect(event)">
+                </div>
+
+                <!-- Area Preview Kamera Live / Hasil Foto -->
+                <div class="relative w-full aspect-square max-h-72 rounded-2xl bg-slate-950 overflow-hidden border border-slate-200 flex items-center justify-center">
+                    <!-- Placeholder sebelum foto dipilih -->
+                    <div id="media-placeholder" class="text-center p-6 text-slate-400">
+                        <i data-lucide="image-plus" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
+                        <p class="text-xs font-medium text-slate-300">Buka Kamera Langsung atau Pilih dari Galeri</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Foto otomatis dikompresi & tersimpan ke Cloud</p>
+                    </div>
+
+                    <!-- Live Video Stream -->
+                    <video id="camera-video" autoplay playsinline class="hidden w-full h-full object-cover"></video>
+
+                    <!-- Captured / Selected Image Preview -->
+                    <img id="image-preview" src="" alt="Preview" class="hidden w-full h-full object-cover">
+
+                    <!-- Camera Controls Overlay -->
+                    <div id="camera-controls" class="hidden absolute bottom-3 inset-x-0 flex items-center justify-center gap-4 px-4">
+                        <button type="button" onclick="switchCameraFacing()" class="click-animate w-10 h-10 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center border border-white/30" title="Ganti Kamera">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="capturePhotoFromVideo()" class="click-animate w-14 h-14 rounded-full bg-white border-4 border-navy-900 shadow-lg flex items-center justify-center" title="Jepret Foto">
+                            <div class="w-10 h-10 rounded-full btn-navy-gradient"></div>
+                        </button>
+                        <button type="button" onclick="stopLiveCamera()" class="click-animate w-10 h-10 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center border border-white/30" title="Tutup Kamera">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kategori Momen (Khusus Feed / Info Story) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Momen</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="category-selector">
+                        <button type="button" onclick="selectUploadCategory('Keseharian')" data-cat="Keseharian" class="cat-btn click-animate py-2 px-2 rounded-xl text-xs font-semibold btn-navy-gradient">Keseharian</button>
+                        <button type="button" onclick="selectUploadCategory('Progress')" data-cat="Progress" class="cat-btn click-animate py-2 px-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Progress</button>
+                <!-- Rating Level Energi (1-100%) -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-bold text-slate-700">Level Energi Hari Ini (1% - 100%)</label>
+                        <span id="mood-label-text" class="text-xs font-extrabold text-navy-900">80% 🔥</span>
+                    </div>
+                    <input type="range" id="energy-range-input" min="1" max="100" value="80" oninput="updateEnergySlider(this.value)" class="w-full accent-navy-900 cursor-pointer">
+                    <div class="flex justify-between text-[10px] text-slate-400 font-medium mt-1">
+                        <span>1% (Lelah)</span>
+                        <span>50% (Stabil)</span>
+                        <span>100% (Puncak)</span>
+                    </div>
+                </div>
+
+                <!-- Caption / Cerita -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Cerita / Catatan Momen</label>
+                    <textarea id="post-caption-input" rows="2" placeholder="Ceritakan apa yang sedang kamu kerjakan, rasakan, atau capai hari ini..." class="w-full text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-navy-900"></textarea>
+                </div>
+
+                <!-- Catatan Refleksi Awal (Opsional) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Refleksi Singkat (Opsional)</label>
+                    <input type="text" id="post-reflection-input" placeholder="Pelajaran atau evaluasi dari momen ini..." class="w-full text-xs px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-navy-900">
+                </div>
+
+                <!-- Submit Button -->
+                <button type="button" id="submit-post-btn" onclick="submitPostToCloud()" class="click-animate btn-navy-gradient w-full py-3.5 rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2">
+                    <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                    <span>Unggah ke Google Drive & Sheets</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL VIEWER STORY FULLSCREEN ==================== -->
+    <div id="story-viewer-modal" class="fixed inset-0 z-50 bg-slate-950 hidden flex flex-col justify-between max-w-lg mx-auto">
+        <!-- Progress Bars Top -->
+        <div class="p-3 pt-4 z-20 bg-gradient-to-b from-black/70 to-transparent">
+            <div id="story-progress-bars" class="flex gap-1 mb-3"></div>
+            <div class="flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <img src="vco.png" alt="ADIL GORAN" class="w-8 h-8 rounded-full object-cover border border-white/50" onerror="handleLogoError(this)">
+                    <div>
+                        <p class="text-xs font-bold">ADIL GORAN</p>
+                        <p id="story-viewer-time" class="text-[10px] text-slate-300">Baru saja</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="deleteCurrentStory()" class="click-animate p-2 rounded-full bg-white/10 text-white hover:bg-red-500/80" title="Hapus Story">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closeStoryViewer()" class="click-animate p-2 rounded-full bg-white/10 text-white">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Story Image & Tap Zones -->
+        <div class="relative flex-1 flex items-center justify-center overflow-hidden">
+            <img id="story-viewer-img" src="" alt="Story" class="w-full h-full object-contain">
+            <div onclick="prevStory()" class="absolute inset-y-0 left-0 w-1/3 z-10 cursor-pointer"></div>
+            <div onclick="nextStory()" class="absolute inset-y-0 right-0 w-2/3 z-10 cursor-pointer"></div>
+        </div>
+
+        <!-- Story Caption Footer -->
+        <div class="p-5 pb-8 z-20 bg-gradient-to-t from-black/85 via-black/50 to-transparent text-white">
+            <span id="story-viewer-tag" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 backdrop-blur-xs mb-1.5">Keseharian</span>
+            <p id="story-viewer-caption" class="text-sm font-medium leading-relaxed"></p>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL DETAIL POST (DARI GRID PROFIL) ==================== -->
+    <div id="post-detail-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col fade-in">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <span class="font-display font-bold text-sm text-slate-900">Detail Momen</span>
+                <button onclick="closePostDetailModal()" class="click-animate w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="post-detail-content" class="overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL EDIT BIO & LOGO ==================== -->
+    <div id="edit-bio-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-slate-950">Edit Profil & Bio</h3>
+                <button onclick="closeEditBioModal()" class="click-animate w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Bio Personal ADIL GORAN</label>
+                <textarea id="edit-bio-textarea" rows="4" class="w-full text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-navy-900"></textarea>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-medium text-slate-700">Ganti Logo / Foto Profil</span>
+                <button type="button" onclick="document.getElementById('logo-upload-input').click()" class="click-animate btn-navy-gradient px-3 py-1.5 rounded-lg text-xs font-semibold">Pilih Foto</button>
+            </div>
+            <button onclick="saveBioToCloud()" class="click-animate btn-navy-gradient w-full py-3 rounded-xl text-xs font-bold">Simpan Perubahan</button>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION & CUSTOM CONFIRM ==================== -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-11/12 max-w-sm"></div>
+
+    <div id="confirm-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-xl space-y-4 text-center fade-in">
+            <div class="w-11 h-11 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h4 class="font-display font-bold text-sm text-slate-900">Konfirmasi Hapus</h4>
+                <p id="confirm-modal-text" class="text-xs text-slate-500 mt-1">Apakah kamu yakin ingin menghapus item ini dari cloud?</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeConfirmModal()" class="click-animate py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Batal</button>
+                <button id="confirm-yes-btn" class="click-animate py-2.5 rounded-xl text-xs font-bold bg-red-600 text-white">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Canvas for Image Compression & Camera Capture -->
+    <canvas id="helper-canvas" class="hidden"></canvas>
+
+    <!-- ==================== GOOGLE APPS SCRIPT CLOUD & APP LOGIC ==================== -->
+    <script>
+        // Default Google Apps Script Web App Endpoint
+        const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyA7VNc4qckay0f554Nz6j7fCR2-oDz4QIPfc088ZetX2njlXt4MNCczKJC-ZWLpqBAWQ/exec';
+        const STORAGE_KEYS = {
+            URL: 'adil_goran_apps_script_url',
+            CACHE: 'adil_goran_cloud_cache_v2',
+            PROFILE: 'adil_goran_profile_v2',
+            CUSTOM_HABITS: 'adil_goran_custom_habits_v2'
+        };
+
+        let appsScriptUrl = localStorage.getItem(STORAGE_KEYS.URL) || DEFAULT_APPS_SCRIPT_URL;
+
+        // Global App State
+        let posts = [];
+        let stories = [];
+        let habitLogs = []; // Format dari Sheet Habit_Logs: { date, habitId, habitName, completed, updatedAt }
+        let customHabits = []; // Daftar definisi habit aktif
+        let evaluations = [];
+        let profileData = {
+            bio: "Mengabadikan setiap langkah: keseharian, progress kecil, struggle yang membentuk karakter, dan pencapaian bermakna.",
+            customLogo: ""
+        };
+
+        // UI & Upload State
+        let currentFeedFilter = 'Semua';
+        let uploadTarget = 'feed'; // 'feed' | 'story'
+        let selectedCategory = 'Keseharian';
+        let selectedEnergy = 80;
+        let capturedImageDataUrl = '';
+        let cameraStream = null;
+        let currentFacingMode = 'environment';
+
+        // Story Viewer State
+        let activeStoryIndex = 0;
+        let storyTimer = null;
+
+        // ==================== RIPPLE EFFECT ON CLICK ====================
+        document.addEventListener('click', function (e) {
+            const target = e.target.closest('.btn-navy-gradient, .click-animate');
+            if (!target) return;
+            const rect = target.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+            ripple.classList.add('ripple-span');
+            target.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // ==================== LOGO FALLBACK HANDLER ====================
+        window.handleLogoError = function(imgEl) {
+            if (profileData.customLogo && imgEl.src !== profileData.customLogo) {
+                imgEl.src = profileData.customLogo;
+                return;
+            }
+            const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%23090d16"/><stop offset="50%" stop-color="%230f172a"/><stop offset="100%" stop-color="%231e3a8a"/></linearGradient></defs><rect width="100" height="100" fill="url(%23g)"/><text x="50" y="59" font-family="sans-serif" font-weight="800" font-size="38" fill="white" text-anchor="middle">AG</text></svg>`;
+            imgEl.onerror = null;
+            imgEl.src = fallbackSvg;
+        };
+
+        function applyLogoEverywhere(srcUrl) {
+            const logoIds = ['header-logo-img', 'story-add-avatar', 'profile-avatar-img', 'nav-avatar-img'];
+            logoIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.src = srcUrl || 'vco.png';
+            });
+            if (srcUrl) {
+                const link = document.querySelector("link[rel~='icon']");
+                if (link) link.href = srcUrl;
+            }
+        }
+
+        // ==================== TOAST & CONFIRM HELPERS ====================
+        window.showToast = function(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-red-600 text-white' : 'btn-navy-gradient text-white';
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-between gap-3 fade-in`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        };
+
+        window.openConfirmModal = function(text, onConfirm) {
+            document.getElementById('confirm-modal-text').textContent = text;
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.onclick = () => {
+                closeConfirmModal();
+                onConfirm();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        };
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        };
+
+        // ==================== LOCAL CACHE & PROFILE INITIALIZATION ====================
+        function loadLocalState() {
+            // Load Profile
+            try {
+                const savedProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE));
+                if (savedProfile) {
+                    profileData = { ...profileData, ...savedProfile };
+                    document.getElementById('profile-bio-text').textContent = profileData.bio;
+                    if (profileData.customLogo) applyLogoEverywhere(profileData.customLogo);
+                }
+            } catch (e) {}
+
+            // Load Custom Habits Definitions
+            try {
+                const savedHabits = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_HABITS));
+                if (Array.isArray(savedHabits) && savedHabits.length > 0) {
+                    customHabits = savedHabits;
+                } else {
+                    customHabits = [
+                        { id: 'HABIT_1', title: 'Olahraga / Gerak Fisik 30 Menit' },
+                        { id: 'HABIT_2', title: 'Deep Work / Fokus Tanpa Distraksi' },
+                        { id: 'HABIT_3', title: 'Membaca / Belajar Skill Baru' },
+                        { id: 'HABIT_4', title: 'Refleksi & Syukur Sebelum Tidur' }
+                    ];
+                    localStorage.setItem(STORAGE_KEYS.CUSTOM_HABITS, JSON.stringify(customHabits));
+                }
+            } catch (e) {}
+
+            // Load Cached Cloud Data
+            try {
+                const cache = JSON.parse(localStorage.getItem(STORAGE_KEYS.CACHE));
+                if (cache) {
+                    posts = cache.posts || [];
+                    stories = cache.stories || [];
+                    habitLogs = cache.habitLogs || [];
+                    evaluations = cache.evaluations || [];
+                }
+            } catch (e) {}
+
+            const urlInput = document.getElementById('apps-script-url-input');
+            if (urlInput) urlInput.value = appsScriptUrl;
+        }
+
+        function saveToLocalCache() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify({
+                    posts,
+                    stories,
+                    habitLogs,
+                    evaluations,
+                    updatedAt: Date.now()
+                }));
+            } catch (e) {
+                console.warn("LocalStorage quota warning:", e);
+            }
+        }
+
+        function updateCloudStatus(statusText, dotClass, isSpinning = false) {
+            document.getElementById('cloud-text').textContent = statusText;
+            document.getElementById('cloud-dot').className = `w-2 h-2 rounded-full ${dotClass}`;
+            const icon = document.getElementById('cloud-sync-icon');
+            if (icon) {
+                if (isSpinning) icon.classList.add('animate-spin');
+                else icon.classList.remove('animate-spin');
+            }
+            const pill = document.getElementById('settings-cloud-pill');
+            if (pill) {
+                pill.textContent = statusText;
+                if (statusText.includes('Online')) {
+                    pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                } else if (statusText.includes('Menyinkronkan')) {
+                    pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                } else {
+                    pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+                }
+            }
+        }
+
+        // ==================== GOOGLE APPS SCRIPT API CLIENT ====================
+        window.syncFromCloud = async function(showNotification = false) {
+            updateCloudStatus('Menyinkronkan...', 'bg-amber-400 animate-pulse', true);
+            try {
+                const response = await fetch(appsScriptUrl, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const result = await response.json();
+
+                if (result.status === 'success' && result.data) {
+                    const cloudData = result.data;
+
+                    // Normalisasi Posts
+                    posts = (cloudData.posts || []).map(p => ({
+                        id: String(p.id),
+                        timestamp: p.timestamp,
+                        createdAt: p.timestamp ? new Date(p.timestamp).getTime() : Date.now(),
+                        type: p.type || 'feed',
+                        category: p.category || 'Keseharian',
+                        caption: p.caption || '',
+                        energy: Number(p.energy) || 80,
+                        imageUrl: p.imageUrl || '',
+                        likes: Number(p.likes) || 0,
+                        reflection: p.reflection || ''
+                    }));
+
+                    // Normalisasi Stories (aktif 24 jam)
+                    const now = Date.now();
+                    stories = (cloudData.stories || [])
+                        .map(s => ({
+                            id: String(s.id),
+                            timestamp: s.timestamp,
+                            createdAt: s.timestamp ? new Date(s.timestamp).getTime() : now,
+                            expiresAt: Number(s.expiresAt) || (now + 86400000),
+                            caption: s.caption || '',
+                            category: s.category || 'Keseharian',
+                            imageUrl: s.imageUrl || ''
+                        }))
+                        .filter(s => s.expiresAt > now);
+
+                    // Normalisasi Habit Logs & gabungkan definisi habit unik dari Sheet
+                    habitLogs = (cloudData.habits || []).map(h => ({
+                        date: normalizeDateString(h.date),
+                        habitId: String(h.habitId),
+                        habitName: String(h.habitName || h.habitId),
+                        completed: h.completed === true || String(h.completed).toLowerCase() === 'true',
+                        updatedAt: h.updatedAt
+                    }));
+
+                    // Pastikan semua habit dari sheet juga ada di daftar customHabits
+                    habitLogs.forEach(log => {
+                        if (log.habitId && !customHabits.some(ch => ch.id === log.habitId)) {
+                            customHabits.push({ id: log.habitId, title: log.habitName });
+                        }
+                    });
+                    localStorage.setItem(STORAGE_KEYS.CUSTOM_HABITS, JSON.stringify(customHabits));
+
+                    // Normalisasi Evaluasi Diri
+                    evaluations = (cloudData.evaluations || []).map(ev => ({
+                        id: String(ev.id),
+                        date: normalizeDateString(ev.date),
+                        moodScore: Number(ev.moodScore) || 8,
+                        wins: ev.wins || '',
+                        struggles: ev.struggles || '',
+                        nextFocus: ev.nextFocus || ''
+                    }));
+
+                    saveToLocalCache();
+                    renderAll();
+                    updateCloudStatus('Online Cloud', 'bg-emerald-500', false);
+                    if (showNotification) showToast("Berhasil sinkronisasi dengan Google Cloud!");
+                } else {
+                    throw new Error(result.message || 'Respon tidak valid');
+                }
+            } catch (err) {
+                console.error("Cloud Sync Error:", err);
+                updateCloudStatus('Offline Cache', 'bg-slate-400', false);
+                renderAll();
+                if (showNotification) showToast("Menggunakan cache lokal (periksa koneksi internet / URL)", "error");
+            }
+        };
+
+        async function postToAppsScript(payload) {
+            updateCloudStatus('Menyinkronkan...', 'bg-amber-400 animate-pulse', true);
+            try {
+                // Menggunakan text/plain;charset=utf-8 agar tidak memicu CORS preflight OPTIONS pada Google Apps Script
+                const response = await fetch(appsScriptUrl, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    updateCloudStatus('Online Cloud', 'bg-emerald-500', false);
+                    return result;
+                } else {
+                    throw new Error(result.message || 'Gagal memproses di Apps Script');
+                }
+            } catch (err) {
+                console.error("POST Apps Script Error:", err);
+                updateCloudStatus('Offline Cache', 'bg-slate-400', false);
+                throw err;
+            }
+        }
+
+        window.saveAppsScriptUrl = function() {
+            const val = document.getElementById('apps-script-url-input').value.trim();
+            if (!val || !val.startsWith('https://script.google.com/')) {
+                showToast("Masukkan URL Web App Google Apps Script yang valid!", "error");
+                return;
+            }
+            appsScriptUrl = val;
+            localStorage.setItem(STORAGE_KEYS.URL, appsScriptUrl);
+            syncFromCloud(true);
+        };
+
+        window.resetDefaultAppsScriptUrl = function() {
+            appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
+            localStorage.setItem(STORAGE_KEYS.URL, appsScriptUrl);
+            document.getElementById('apps-script-url-input').value = appsScriptUrl;
+            syncFromCloud(true);
+        };
+
+        // ==================== TAB NAVIGATION ====================
+        window.switchTab = function(tabName) {
+            const views = ['home', 'tracking', 'profile'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (v === tabName) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-navy-900');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('text-navy-900');
+            }
+
+            if (tabName === 'tracking') {
+                renderAnalytics();
+                renderHabits();
+                renderEvaluations();
+            } else if (tabName === 'profile') {
+                renderProfile();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // ==================== IMAGE COMPRESSION UTILITY (MAX 1080PX, QUALITY 0.82) ====================
+        function compressImageToDataUrl(sourceImg, maxDim = 1080, quality = 0.82) {
+            const canvas = document.getElementById('helper-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = sourceImg.videoWidth || sourceImg.width;
+            let height = sourceImg.videoHeight || sourceImg.height;
+
+            if (width > height) {
+                if (width > maxDim) {
+                    height = Math.round((height * maxDim) / width);
+                    width = maxDim;
+                }
+            } else {
+                if (height > maxDim) {
+                    width = Math.round((width * maxDim) / height);
+                    height = maxDim;
+                }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(sourceImg, 0, 0, width, height);
+            return canvas.toDataURL('image/jpeg', quality);
+        }
+
+        // ==================== UPLOAD MODAL & LIVE CAMERA ====================
+        window.openUploadModal = function(mode = 'feed') {
+            document.getElementById('upload-modal').classList.remove('hidden');
+            resetUploadForm();
+            if (mode === 'story') {
+                setUploadTarget('story');
+            } else if (mode === 'camera-direct') {
+                setUploadTarget('feed');
+                startLiveCamera();
+            } else {
+                setUploadTarget('feed');
+            }
+        };
+
+        window.closeUploadModal = function() {
+            stopLiveCamera();
+            document.getElementById('upload-modal').classList.add('hidden');
+        };
+
+        function resetUploadForm() {
+            capturedImageDataUrl = '';
+            document.getElementById('post-caption-input').value = '';
+            document.getElementById('post-reflection-input').value = '';
+            document.getElementById('image-preview').classList.add('hidden');
+            document.getElementById('camera-video').classList.add('hidden');
+            document.getElementById('camera-controls').classList.add('hidden');
+            document.getElementById('media-placeholder').classList.remove('hidden');
+            selectUploadCategory('Keseharian');
+            document.getElementById('energy-range-input').value = 80;
+            updateEnergySlider(80);
+        }
+
+        window.setUploadTarget = function(target) {
+            uploadTarget = target;
+            const feedBtn = document.getElementById('target-feed-btn');
+            const storyBtn = document.getElementById('target-story-btn');
+            if (target === 'feed') {
+                feedBtn.className = 'click-animate py-2 rounded-lg text-xs font-bold btn-navy-gradient';
+                storyBtn.className = 'click-animate py-2 rounded-lg text-xs font-bold text-slate-600';
+            } else {
+                storyBtn.className = 'click-animate py-2 rounded-lg text-xs font-bold btn-navy-gradient';
+                feedBtn.className = 'click-animate py-2 rounded-lg text-xs font-bold text-slate-600';
+            }
+        };
+
+        window.startLiveCamera = async function() {
+            stopLiveCamera();
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    document.getElementById('native-camera-fallback').click();
+                    return;
+                }
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: currentFacingMode },
+                    audio: false
+                });
+                const videoEl = document.getElementById('camera-video');
+                videoEl.srcObject = cameraStream;
+                videoEl.classList.remove('hidden');
+                document.getElementById('camera-controls').classList.remove('hidden');
+                document.getElementById('media-placeholder').classList.add('hidden');
+                document.getElementById('image-preview').classList.add('hidden');
+            } catch (err) {
+                console.warn("WebRTC Camera fallback to native input:", err);
+                showToast("Membuka kamera perangkat...");
+                document.getElementById('native-camera-fallback').click();
+            }
+        };
+
+        window.switchCameraFacing = function() {
+            currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+            startLiveCamera();
+        };
+
+        window.stopLiveCamera = function() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            document.getElementById('camera-video').classList.add('hidden');
+            document.getElementById('camera-controls').classList.add('hidden');
+        };
+
+        window.capturePhotoFromVideo = function() {
+            const videoEl = document.getElementById('camera-video');
+            if (!videoEl.videoWidth) return;
+            capturedImageDataUrl = compressImageToDataUrl(videoEl, 1080, 0.82);
+            stopLiveCamera();
+
+            const previewEl = document.getElementById('image-preview');
+            previewEl.src = capturedImageDataUrl;
+            previewEl.classList.remove('hidden');
+            document.getElementById('media-placeholder').classList.add('hidden');
+            showToast("Foto berhasil dijepret!");
+        };
+
+        window.handleImageFileSelect = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            stopLiveCamera();
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    capturedImageDataUrl = compressImageToDataUrl(img, 1080, 0.82);
+                    const previewEl = document.getElementById('image-preview');
+                    previewEl.src = capturedImageDataUrl;
+                    previewEl.classList.remove('hidden');
+                    document.getElementById('media-placeholder').classList.add('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        };
+
+        window.selectUploadCategory = function(cat) {
+            selectedCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn click-animate py-2 px-2 rounded-xl text-xs font-semibold btn-navy-gradient';
+                } else {
+                    btn.className = 'cat-btn click-animate py-2 px-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700';
+                }
+            });
+        };
+
+        window.updateEnergySlider = function(val) {
+            selectedEnergy = Number(val);
+            let emoji = '🙂';
+            if (selectedEnergy < 35) emoji = '😫';
+            else if (selectedEnergy < 60) emoji = '😐';
+            else if (selectedEnergy >= 85) emoji = '🔥';
+            document.getElementById('mood-label-text').textContent = `${selectedEnergy}% ${emoji}`;
+        };
+
+        window.submitPostToCloud = async function() {
+            if (!capturedImageDataUrl) {
+                showToast("Ambil foto dari kamera atau pilih dari galeri terlebih dahulu!", "error");
+                return;
+            }
+
+            const btn = document.getElementById('submit-post-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> <span>Mengunggah ke Google Drive...</span>`;
+
+            const caption = document.getElementById('post-caption-input').value.trim();
+            const reflection = document.getElementById('post-reflection-input').value.trim();
+
+            try {
+                if (uploadTarget === 'story') {
+                    const res = await postToAppsScript({
+                        action: 'addStory',
+                        imageBase64: capturedImageDataUrl,
+                        caption: caption || `Momen ${selectedCategory}`,
+                        category: selectedCategory
+                    });
+
+                    const created = res.data || {
+                        id: 'STORY_' + Date.now(),
+                        timestamp: new Date().toISOString(),
+                        expiresAt: Date.now() + 86400000,
+                        caption: caption || `Momen ${selectedCategory}`,
+                        category: selectedCategory,
+                        imageUrl: capturedImageDataUrl
+                    };
+
+                    stories.unshift({
+                        ...created,
+                        createdAt: new Date(created.timestamp).getTime()
+                    });
+                    saveToLocalCache();
+                    renderStories();
+                    showToast("Story tersimpan ke Google Drive & aktif 24 jam!");
+                } else {
+                    const res = await postToAppsScript({
+                        action: 'addPost',
+                        type: 'feed',
+                        imageBase64: capturedImageDataUrl,
+                        caption: caption,
+                        category: selectedCategory,
+                        energy: selectedEnergy,
+                        reflection: reflection
+                    });
+
+                    const created = res.data || {
+                        id: 'POST_' + Date.now(),
+                        timestamp: new Date().toISOString(),
+                        type: 'feed',
+                        category: selectedCategory,
+                        caption: caption,
+                        energy: selectedEnergy,
+                        imageUrl: capturedImageDataUrl,
+                        likes: 0,
+                        reflection: reflection
+                    };
+
+                    posts.unshift({
+                        ...created,
+                        createdAt: new Date(created.timestamp).getTime(),
+                        likes: Number(created.likes) || 0,
+                        energy: Number(created.energy) || selectedEnergy
+                    });
+                    saveToLocalCache();
+                    renderAll();
+                    showToast("Momen berhasil diunggah ke Google Drive & Sheets!");
+                }
+                closeUploadModal();
+            } catch (err) {
+                console.error("Upload error:", err);
+                showToast("Gagal mengunggah ke cloud. Periksa koneksi internetmu.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="cloud-upload" class="w-4 h-4"></i> <span>Unggah ke Google Drive & Sheets</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        // ==================== RENDER STORIES & STORY VIEWER ====================
+        function renderStories() {
+            const container = document.getElementById('stories-container');
+            const addBtnHtml = container.firstElementChild.outerHTML;
+            
+            const storiesHtml = stories.map((story, idx) => `
+                <div class="flex flex-col items-center gap-1.5 shrink-0 click-animate" onclick="openStoryViewer(${idx})">
+                    <div class="w-16 h-16 rounded-full story-ring">
+                        <img src="${story.imageUrl}" alt="Story" class="w-full h-full rounded-full object-cover border-2 border-white">
+                    </div>
+                    <span class="text-[11px] font-semibold text-slate-800 max-w-[64px] truncate">${story.category}</span>
+                </div>
+            `).join('');
+
+            container.innerHTML = addBtnHtml + storiesHtml;
+            lucide.createIcons();
+        }
+
+        window.openStoryViewer = function(index) {
+            if (!stories[index]) return;
+            activeStoryIndex = index;
+            document.getElementById('story-viewer-modal').classList.remove('hidden');
+            showStoryAtIndex(index);
+        };
+
+        function showStoryAtIndex(index) {
+            clearTimeout(storyTimer);
+            if (index < 0 || index >= stories.length) {
+                closeStoryViewer();
+                return;
+            }
+            activeStoryIndex = index;
+            const story = stories[index];
+
+            const barsContainer = document.getElementById('story-progress-bars');
+            barsContainer.innerHTML = stories.map((_, i) => `
+                <div class="h-1 flex-1 rounded-full bg-white/30 overflow-hidden">
+                    <div class="h-full bg-white transition-all duration-300 ${i <= index ? 'w-full' : 'w-0'}"></div>
+                </div>
+            `).join('');
+
+            document.getElementById('story-viewer-img').src = story.imageUrl;
+            document.getElementById('story-viewer-time').textContent = formatTimeAgo(story.createdAt);
+            document.getElementById('story-viewer-tag').textContent = story.category;
+            document.getElementById('story-viewer-caption').textContent = story.caption || '';
+
+            storyTimer = setTimeout(() => {
+                nextStory();
+            }, 5000);
+        }
+
+        window.nextStory = function() {
+            showStoryAtIndex(activeStoryIndex + 1);
+        };
+
+        window.prevStory = function() {
+            showStoryAtIndex(activeStoryIndex - 1);
+        };
+
+        window.closeStoryViewer = function() {
+            clearTimeout(storyTimer);
+            document.getElementById('story-viewer-modal').classList.add('hidden');
+        };
+
+        window.deleteCurrentStory = function() {
+            const story = stories[activeStoryIndex];
+            if (!story) return;
+            openConfirmModal("Hapus story ini dari tampilan?", () => {
+                closeStoryViewer();
+                stories.splice(activeStoryIndex, 1);
+                saveToLocalCache();
+                renderStories();
+                showToast("Story ditutup");
+            });
+        };
+
+        // ==================== RENDER FEED & INTERACTIONS ====================
+        window.setFeedFilter = function(filter) {
+            currentFeedFilter = filter;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'filter-pill click-animate px-3.5 py-1.5 rounded-full text-xs font-semibold btn-navy-gradient shrink-0';
+                } else {
+                    btn.className = 'filter-pill click-animate px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0';
+                }
+            });
+            renderFeed();
+        };
+
+        function getCategoryBadgeStyle(category) {
+            switch (category) {
+                case 'Pencapaian': return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                case 'Progress': return 'bg-blue-50 text-navy-900 border-blue-200';
+                case 'Struggle': return 'bg-amber-50 text-amber-900 border-amber-200';
+                default: return 'bg-slate-100 text-slate-800 border-slate-200';
+            }
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            const filtered = currentFeedFilter === 'Semua' 
+                ? posts 
+                : posts.filter(p => p.category === currentFeedFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="py-16 px-6 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center mx-auto mb-3 text-slate-400">
+                            <i data-lucide="camera" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-sm text-slate-900">Belum Ada Momen di "${currentFeedFilter}"</h3>
+                        <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">Mulai abadikan keseharian, progress, struggle, atau pencapaianmu hari ini ke Google Cloud.</p>
+                        <button onclick="openUploadModal('feed')" class="click-animate btn-navy-gradient mt-4 px-5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Abadikan Sekarang
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(post => buildPostCardHtml(post)).join('');
+            lucide.createIcons();
+        }
+
+        function buildPostCardHtml(post) {
+            const badgeStyle = getCategoryBadgeStyle(post.category);
+            const energyVal = Number(post.energy) || 80;
+            const likesCount = Number(post.likes) || 0;
+            const isLiked = likesCount > 0;
+            const reflectionLines = post.reflection ? String(post.reflection).split('\n').filter(Boolean) : [];
+
+            const reflectionsHtml = reflectionLines.map(line => `
+                <div class="text-xs bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                    <span class="font-bold text-navy-900">Refleksi:</span>
+                    <span class="text-slate-700">${escapeHtml(line)}</span>
+                </div>
+            `).join('');
+
+            return `
+                <article class="bg-white py-4 fade-in">
+                    <!-- Post Header -->
+                    <div class="px-4 pb-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <img src="${profileData.customLogo || 'vco.png'}" alt="ADIL GORAN" class="w-9 h-9 rounded-full object-cover border border-slate-200" onerror="handleLogoError(this)">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-display font-bold text-xs text-slate-950">ADIL GORAN</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full border font-semibold ${badgeStyle}">${post.category}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400">${formatFullDate(post.createdAt)} • Energi ${energyVal}%</p>
+                            </div>
+                        </div>
+                        <button onclick="confirmDeletePost('${post.id}')" class="click-animate p-2 rounded-full text-slate-400 hover:text-red-600 hover:bg-slate-50" title="Hapus Post dari Cloud">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Post Image with Double Tap Like -->
+                    <div class="relative w-full bg-slate-100 overflow-hidden select-none" ondblclick="doubleTapLike('${post.id}', this)">
+                        <img src="${post.imageUrl}" alt="${post.category}" class="w-full max-h-[480px] object-cover" loading="lazy">
+                        <div class="heart-overlay hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <i data-lucide="heart" class="w-20 h-20 text-white fill-white drop-shadow-lg"></i>
+                        </div>
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div class="px-4 pt-3 flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <button onclick="incrementLikePost('${post.id}')" class="click-animate flex items-center gap-1.5 text-xs font-bold ${isLiked ? 'text-rose-600' : 'text-slate-700'}">
+                                <i data-lucide="heart" class="w-5 h-5 ${isLiked ? 'fill-rose-600 text-rose-600' : ''}"></i>
+                                <span>${likesCount} Suka</span>
+                            </button>
+                            <button onclick="focusReflectionInput('${post.id}')" class="click-animate flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                                <i data-lucide="message-square-plus" class="w-5 h-5"></i>
+                                <span>Refleksi (${reflectionLines.length})</span>
+                            </button>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-400">#${post.category.toLowerCase()}</span>
+                    </div>
+
+                    <!-- Caption & Reflections -->
+                    <div class="px-4 pt-2.5 space-y-2">
+                        ${post.caption ? `<p class="text-xs text-slate-800 leading-relaxed"><span class="font-bold text-slate-950 mr-1.5">ADIL GORAN</span>${escapeHtml(post.caption)}</p>` : ''}
+                        
+                        ${reflectionsHtml ? `<div class="space-y-1.5 pt-1">${reflectionsHtml}</div>` : ''}
+
+                        <!-- Quick Add Personal Reflection -->
+                        <form onsubmit="addReflectionToPost(event, '${post.id}')" class="flex items-center gap-2 pt-1.5">
+                            <input type="text" id="ref-input-${post.id}" placeholder="Tambah catatan refleksi ke Google Sheets..." class="flex-1 text-xs px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 focus:outline-none focus:border-navy-900">
+                            <button type="submit" class="click-animate btn-navy-gradient px-3 py-2 rounded-xl text-[11px] font-bold">Simpan</button>
+                        </form>
+                    </div>
+                </article>
+            `;
+        }
+
+        window.doubleTapLike = function(postId, containerEl) {
+            const overlay = containerEl.querySelector('.heart-overlay');
+            if (overlay) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('animate-heart-burst');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('animate-heart-burst');
+                }, 800);
+            }
+            incrementLikePost(postId);
+        };
+
+        window.incrementLikePost = async function(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            post.likes = (Number(post.likes) || 0) + 1;
+            saveToLocalCache();
+            renderFeed();
+
+            try {
+                await postToAppsScript({
+                    action: 'updatePost',
+                    id: postId,
+                    likes: post.likes
+                });
+            } catch (e) {
+                console.warn("Gagal sync like:", e);
+            }
+        };
+
+        window.focusReflectionInput = function(postId) {
+            const input = document.getElementById(`ref-input-${postId}`);
+            if (input) input.focus();
+        };
+
+        window.addReflectionToPost = async function(event, postId) {
+            event.preventDefault();
+            const input = document.getElementById(`ref-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+
+            post.reflection = post.reflection ? `${post.reflection}\n${text}` : text;
+            input.value = '';
+            saveToLocalCache();
+            renderFeed();
+
+            try {
+                await postToAppsScript({
+                    action: 'updatePost',
+                    id: postId,
+                    reflection: post.reflection
+                });
+                showToast("Catatan refleksi tersimpan ke Cloud!");
+            } catch (e) {
+                showToast("Tersimpan di cache lokal", "error");
+            }
+        };
+
+        window.confirmDeletePost = function(postId) {
+            openConfirmModal("Hapus postingan ini dari Google Sheets?", async () => {
+                closePostDetailModal();
+                posts = posts.filter(p => p.id !== postId);
+                saveToLocalCache();
+                renderAll();
+
+                try {
+                    await postToAppsScript({
+                        action: 'deletePost',
+                        id: postId
+                    });
+                    showToast("Postingan dihapus dari Cloud!");
+                } catch (e) {
+                    showToast("Dihapus dari tampilan lokal", "error");
+                }
+            });
+        };
+
+        // ==================== TRACKING, HABITS & EVALUASI ====================
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function normalizeDateString(val) {
+            if (!val) return '';
+            const str = String(val);
+            if (str.includes('T')) return str.split('T')[0];
+            return str.slice(0, 10);
+        }
+
+        function isHabitCompletedOnDate(habitId, dateStr) {
+            const matches = habitLogs.filter(l => l.habitId === habitId && l.date === dateStr);
+            if (matches.length === 0) return false;
+            return matches[matches.length - 1].completed === true;
+        }
+
+        function getHabitTotalDays(habitId) {
+            const uniqueDates = new Set();
+            habitLogs.forEach(l => {
+                if (l.habitId === habitId && l.completed) {
+                    uniqueDates.add(l.date);
+                }
+            });
+            return uniqueDates.size;
+        }
+
+        function renderHabits() {
+            const todayKey = getTodayKey();
+            document.getElementById('today-date-label').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+
+            const listEl = document.getElementById('habits-list');
+            let completedTodayCount = 0;
+
+            listEl.innerHTML = customHabits.map(habit => {
+                const isDoneToday = isHabitCompletedOnDate(habit.id, todayKey);
+                if (isDoneToday) completedTodayCount++;
+                const totalDays = getHabitTotalDays(habit.id);
+
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl border transition ${isDoneToday ? 'bg-slate-50 border-navy-900/30' : 'bg-white border-slate-200/80'}">
+                        <div class="flex items-center gap-3 flex-1 click-animate" onclick="toggleHabitToday('${habit.id}')">
+                            <div class="w-6 h-6 rounded-lg flex items-center justify-center transition ${isDoneToday ? 'btn-navy-gradient' : 'border-2 border-slate-300 bg-white'}">
+                                ${isDoneToday ? '<i data-lucide="check" class="w-3.5 h-3.5 text-white"></i>' : ''}
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold ${isDoneToday ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(habit.title)}</p>
+                                <span class="text-[10px] text-slate-400 font-medium">Tercatat di Cloud: ${totalDays} hari</span>
+                            </div>
+                        </div>
+                        <button onclick="deleteCustomHabit('${habit.id}')" class="click-animate p-1.5 text-slate-300 hover:text-red-500" title="Hapus dari daftar">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const pct = customHabits.length > 0 ? Math.round((completedTodayCount / customHabits.length) * 100) : 0;
+            document.getElementById('habit-completion-text').textContent = `${completedTodayCount}/${customHabits.length} (${pct}%)`;
+            const streak = calculateGlobalStreak();
+            document.getElementById('streak-badge-count').textContent = `${streak} Hari`;
+            lucide.createIcons();
+        }
+
+        window.addNewHabit = function(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-habit-input');
+            const title = input.value.trim();
+            if (!title) return;
+
+            input.value = '';
+            customHabits.push({
+                id: 'HABIT_' + Date.now(),
+                title: title
+            });
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_HABITS, JSON.stringify(customHabits));
+            renderHabits();
+            showToast("Target habit baru ditambahkan!");
+        };
+
+        window.toggleHabitToday = async function(habitId) {
+            const habit = customHabits.find(h => h.id === habitId);
+            if (!habit) return;
+
+            const todayKey = getTodayKey();
+            const currentlyDone = isHabitCompletedOnDate(habitId, todayKey);
+            const nextStatus = !currentlyDone;
+
+            // Update local state optimistically
+            const existingIdx = habitLogs.findIndex(l => l.habitId === habitId && l.date === todayKey);
+            if (existingIdx >= 0) {
+                habitLogs[existingIdx].completed = nextStatus;
+                habitLogs[existingIdx].updatedAt = new Date().toISOString();
+            } else {
+                habitLogs.push({
+                    date: todayKey,
+                    habitId: habit.id,
+                    habitName: habit.title,
+                    completed: nextStatus,
+                    updatedAt: new Date().toISOString()
+                });
+            }
+
+            saveToLocalCache();
+            renderHabits();
+            renderProfile();
+
+            try {
+                await postToAppsScript({
+                    action: 'toggleHabit',
+                    date: todayKey,
+                    habitId: habit.id,
+                    habitName: habit.title,
+                    completed: nextStatus
+                });
+            } catch (e) {
+                console.warn("Gagal sync habit ke sheet:", e);
+            }
+        };
+
+        window.deleteCustomHabit = function(habitId) {
+            customHabits = customHabits.filter(h => h.id !== habitId);
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_HABITS, JSON.stringify(customHabits));
+            renderHabits();
+        };
+
+        function calculateGlobalStreak() {
+            const activeDays = new Set();
+            posts.forEach(p => {
+                if (p.createdAt) {
+                    const d = new Date(p.createdAt);
+                    activeDays.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+                }
+            });
+            habitLogs.forEach(l => {
+                if (l.completed && l.date) activeDays.add(l.date);
+            });
+            return activeDays.size;
+        }
+
+        function getAverageEnergy() {
+            if (posts.length === 0) return 0;
+            const sum = posts.reduce((acc, p) => acc + (Number(p.energy) || 80), 0);
+            return Math.round(sum / posts.length);
+        }
+
+        function renderAnalytics() {
+            const total = posts.length;
+            const categories = ['Keseharian', 'Progress', 'Struggle', 'Pencapaian'];
+            const barsEl = document.getElementById('analytics-bars');
+
+            barsEl.innerHTML = categories.map(cat => {
+                const count = posts.filter(p => p.category === cat).length;
+                const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700">${cat}</span>
+                            <span class="text-slate-500">${count} momen (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full btn-navy-gradient rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const avgEnergy = getAverageEnergy();
+            document.getElementById('avg-mood-badge').textContent = total > 0 ? `Rata-rata Energi: ${avgEnergy}%` : `Rata-rata Energi: -`;
+        }
+
+        window.saveEvaluation = async function(event) {
+            event.preventDefault();
+            const btn = document.getElementById('save-eval-btn');
+            btn.disabled = true;
+
+            const moodScore = Number(document.getElementById('eval-mood-score').value) || 8;
+            const wins = document.getElementById('eval-good').value.trim();
+            const struggles = document.getElementById('eval-struggle').value.trim();
+            const nextFocus = document.getElementById('eval-action').value.trim();
+            const todayKey = getTodayKey();
+
+            document.getElementById('eval-good').value = '';
+            document.getElementById('eval-struggle').value = '';
+            document.getElementById('eval-action').value = '';
+
+            try {
+                const res = await postToAppsScript({
+                    action: 'addEvaluation',
+                    date: todayKey,
+                    moodScore: moodScore,
+                    wins: wins,
+                    struggles: struggles,
+                    nextFocus: nextFocus
+                });
+
+                const created = res.data || {
+                    id: 'EVAL_' + Date.now(),
+                    date: todayKey,
+                    moodScore,
+                    wins,
+                    struggles,
+                    nextFocus
+                };
+
+                evaluations.unshift(created);
+                saveToLocalCache();
+                renderEvaluations();
+                showToast("Evaluasi diri tersimpan ke Google Sheets!");
+            } catch (e) {
+                showToast("Gagal menyimpan evaluasi ke cloud", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        function renderEvaluations() {
+            const container = document.getElementById('evaluations-history');
+            if (evaluations.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-4">Belum ada catatan evaluasi diri.</p>`;
+                return;
+            }
+
+            container.innerHTML = evaluations.map(ev => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-navy-900">
+                        <span>📅 ${escapeHtml(ev.date)}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-navy-900">Mood ${ev.moodScore}/10</span>
+                    </div>
+                    <p class="text-slate-700"><strong class="text-emerald-700">✓ Wins:</strong> ${escapeHtml(ev.wins)}</p>
+                    <p class="text-slate-700"><strong class="text-amber-700">⚡ Struggle:</strong> ${escapeHtml(ev.struggles)}</p>
+                    <p class="text-slate-700"><strong class="text-navy-900">🎯 Next Focus:</strong> ${escapeHtml(ev.nextFocus)}</p>
+                </div>
+            `).join('');
+        }
+
+        // ==================== PROFIL, BIO, CUSTOM LOGO & BACKUP ====================
+        function renderProfile() {
+            document.getElementById('stat-total-posts').textContent = posts.length;
+            document.getElementById('stat-streak-days').textContent = calculateGlobalStreak();
+            document.getElementById('stat-avg-energy').textContent = `${getAverageEnergy()}%`;
+            document.getElementById('profile-grid-count').textContent = `${posts.length} foto`;
+
+            const gridEl = document.getElementById('profile-grid-container');
+            if (posts.length === 0) {
+                gridEl.innerHTML = `
+                    <div class="col-span-3 py-14 text-center text-slate-400 text-xs">
+                        Belum ada foto di arsip profil.
+                    </div>
+                `;
+                return;
+            }
+
+            gridEl.innerHTML = posts.map(post => `
+                <div onclick="openPostDetailModal('${post.id}')" class="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer group click-animate">
+                    <img src="${post.imageUrl}" alt="${post.category}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                    <div class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-[9px] font-bold text-white">
+                        ${post.category}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.openPostDetailModal = function(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            document.getElementById('post-detail-content').innerHTML = buildPostCardHtml(post);
+            document.getElementById('post-detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closePostDetailModal = function() {
+            document.getElementById('post-detail-modal').classList.add('hidden');
+        };
+
+        window.openEditBioModal = function() {
+            document.getElementById('edit-bio-textarea').value = profileData.bio;
+            document.getElementById('edit-bio-modal').classList.remove('hidden');
+        };
+
+        window.closeEditBioModal = function() {
+            document.getElementById('edit-bio-modal').classList.add('hidden');
+        };
+
+        window.saveBioToCloud = function() {
+            const newBio = document.getElementById('edit-bio-textarea').value.trim();
+            profileData.bio = newBio || profileData.bio;
+            document.getElementById('profile-bio-text').textContent = profileData.bio;
+            localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profileData));
+            closeEditBioModal();
+            showToast("Bio profil diperbarui!");
+        };
+
+        window.handleCustomLogoUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const compressedLogo = compressImageToDataUrl(img, 256, 0.85);
+                    profileData.customLogo = compressedLogo;
+                    localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profileData));
+                    applyLogoEverywhere(compressedLogo);
+                    showToast("Logo & foto profil berhasil diperbarui!");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.exportBackupJSON = function() {
+            const backup = {
+                owner: "ADIL GORAN",
+                app: "Habbits",
+                cloudEndpoint: appsScriptUrl,
+                exportedAt: new Date().toISOString(),
+                profile: profileData,
+                posts,
+                stories,
+                habitLogs,
+                evaluations
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `ADIL_GORAN_Habbits_Backup_${getTodayKey()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("File backup JSON berhasil diunduh!");
+        };
+
+        // ==================== FORMATTING HELPERS ====================
+        function formatTimeAgo(timestamp) {
+            if (!timestamp) return 'Baru saja';
+            const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+            if (diffSec < 60) return 'Baru saja';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin} mnt lalu`;
+            const diffHour = Math.floor(diffMin / 60);
+            if (diffHour < 24) return `${diffHour} jam lalu`;
+            return `${Math.floor(diffHour / 24)} hari lalu`;
+        }
+
+        function formatFullDate(timestamp) {
+            if (!timestamp) return '';
+            return new Date(timestamp).toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+            });
+        }
+
+        function renderAll() {
+            renderStories();
+            renderFeed();
+            renderHabits();
+            renderAnalytics();
+            renderEvaluations();
+            renderProfile();
+            lucide.createIcons();
+        }
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadLocalState();
+            renderAll();
+            syncFromCloud(false);
+        });
+    </script>
+</body>
+</html>
